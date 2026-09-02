@@ -1,0 +1,67 @@
+{
+  "plan_id": "plan_demo_risk_review",
+  "version": 1,
+  "name": "策略风险审查演示",
+  "nodes": [
+    {
+      "node_id": "requirement_parse",
+      "name": "解析策略需求",
+      "node_type": "START",
+      "role": "Requirement Agent",
+      "mock_duration_ms": 180,
+      "mock_result": {"strategy_id": "strategy-001", "market": "CN"}
+    },
+    {
+      "node_id": "feature_check",
+      "name": "核对特征清单",
+      "node_type": "AGENT",
+      "role": "Feature Agent",
+      "mock_duration_ms": 500,
+      "mock_result": {"features_valid": true}
+    },
+    {
+      "node_id": "risk_score",
+      "name": "计算风险评分",
+      "node_type": "AGENT",
+      "role": "Risk Agent",
+      "mock_duration_ms": 350,
+      "mock_result": {"risk_score": 0.81}
+    },
+    {
+      "node_id": "manual_review",
+      "name": "人工风险审核",
+      "node_type": "HUMAN",
+      "role": "Review Agent",
+      "mock_duration_ms": 250,
+      "condition": {"source": "risk_score", "path": "risk_score", "op": ">=", "value": 0.72},
+      "mock_result": {"review_required": true}
+    },
+    {
+      "node_id": "auto_publish",
+      "name": "自动发布",
+      "node_type": "TOOL",
+      "role": "Release Agent",
+      "mock_duration_ms": 250,
+      "condition": {"source": "risk_score", "path": "risk_score", "op": "<", "value": 0.72},
+      "mock_result": {"published": true}
+    },
+    {
+      "node_id": "final_report",
+      "name": "生成执行报告",
+      "node_type": "REVIEW",
+      "role": "Report Agent",
+      "mock_duration_ms": 200,
+      "mock_result": {"report": "completed"}
+    }
+  ],
+  "edges": [
+    {"source": "requirement_parse", "target": "feature_check"},
+    {"source": "requirement_parse", "target": "risk_score"},
+    {"source": "feature_check", "target": "manual_review"},
+    {"source": "risk_score", "target": "manual_review"},
+    {"source": "feature_check", "target": "auto_publish"},
+    {"source": "risk_score", "target": "auto_publish"},
+    {"source": "manual_review", "target": "final_report"},
+    {"source": "auto_publish", "target": "final_report"}
+  ]
+}
